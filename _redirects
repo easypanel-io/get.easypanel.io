@@ -2,3 +2,7 @@
 /cli /install-cli.sh
 /cli/ /install-cli.sh
 /cli.ps1 /install-cli.ps1
+/gvisor /install-gvisor.sh
+/gvisor/ /install-gvisor.sh
+/sysbox /install-sysbox.sh
+/sysbox/ /install-sysbox.sh
