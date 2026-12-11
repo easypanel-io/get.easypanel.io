@@ -52,6 +52,11 @@ for cmd in curl sha256sum docker dockerd; do
   fi
 done
 
+if ! docker info >/dev/null 2>&1; then
+  echo "Error: Docker daemon is not running" >&2
+  exit 1
+fi
+
 if ps -o args= -C dockerd | grep -qE -- '(^|[[:space:]])--(bip|default-address-pool)([=[:space:]]|$)'; then
   echo "Error: dockerd uses --bip or --default-address-pool CLI flags; configure /etc/docker/daemon.json manually before installing Sysbox." >&2
   exit 1
@@ -99,9 +104,9 @@ if ! command_exists jq; then
   apt-get install -y jq
 fi
 
-# Read the live docker0 subnet so we never force docker0 onto an overlapping range on
+# Read the live IPv4 docker0 subnet so we never force docker0 onto an overlapping range on
 # the next Docker restart.
-current_bip="$(docker network inspect bridge 2>/dev/null | jq -r '.[0].IPAM.Config[0] | select(.Gateway and .Subnet) | "\(.Gateway)/\(.Subnet | split("/")[1])"' || true)"
+current_bip="$(docker network inspect bridge 2>/dev/null | jq -r '[.[0].IPAM.Config[] | select(.Gateway and .Subnet and (.Subnet | test(":") | not))][0] | select(. != null) | "\(.Gateway)/\(.Subnet | split("/")[1])"' || true)"
 if [ -z "$current_bip" ]; then
   current_bip="172.17.0.1/16"
 fi

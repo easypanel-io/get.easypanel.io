@@ -47,6 +47,11 @@ for cmd in curl sha512sum tar docker dockerd systemctl; do
   fi
 done
 
+if ! docker info >/dev/null 2>&1; then
+  echo "Error: Docker daemon is not running" >&2
+  exit 1
+fi
+
 if ! command_exists zstd; then
   if command_exists apt-get; then
     echo "Installing zstd..."
@@ -93,7 +98,7 @@ fi
 (cd "$temp_dir" && sha512sum -c gvisor.tar.zstd.sha512)
 
 echo "Installing gVisor to /usr/local/bin..."
-tar --zstd -xf "${temp_dir}/gvisor.tar.zstd" -C /usr/local/bin
+zstd -dc "${temp_dir}/gvisor.tar.zstd" | tar -xf - -C /usr/local/bin
 
 if [ -f /etc/docker/daemon.json ]; then
   daemon_json_existed=1
